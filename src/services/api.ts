@@ -19,7 +19,6 @@ function applyPriceJitter(originalPrice: number, recordId: number): number {
   const change = (Math.random() - 0.5) * 0.004 * originalPrice;
   let newDrift = currentDrift + change;
 
-  // Cap drift at +/- 5% of original price
   const maxDrift = originalPrice * 0.05;
   newDrift = Math.max(-maxDrift, Math.min(maxDrift, newDrift));
 
@@ -39,6 +38,20 @@ function applyNavJitter(originalNav: number, key: string): number {
 
   navDrift.set(key, newDrift);
   return originalNav + newDrift;
+}
+
+// Small random walk for dtdChange
+const dtdDrift = new Map<string, number>();
+
+function applyDtdJitter(originalDtd: number, key: string): number {
+  const currentDrift = dtdDrift.get(key) ?? 0;
+  const change = (Math.random() - 0.5) * 0.001;
+  let newDrift = currentDrift + change;
+
+  newDrift = Math.max(-0.005, Math.min(0.005, newDrift));
+
+  dtdDrift.set(key, newDrift);
+  return originalDtd + newDrift;
 }
 
 export async function fetchPortfolios(): Promise<Portfolio[]> {
@@ -71,7 +84,7 @@ export async function fetchPerformance(
 
   if (entries.length === 0) return entries;
 
-  // Apply jitter only to the last entry (current NAV)
+  // Apply jitter only to the last entry (current NAV + dtdChange)
   const lastIdx = entries.length - 1;
   const last = entries[lastIdx];
   const key = `${portfolioId}-${last.cobDate}`;
@@ -81,6 +94,7 @@ export async function fetchPerformance(
     {
       ...last,
       nav: applyNavJitter(last.nav, key),
+      dtdChange: applyDtdJitter(last.dtdChange, key),
     },
   ];
 }
