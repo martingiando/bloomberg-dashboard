@@ -77,7 +77,7 @@ export interface AllocationSlice {
 
 // --- Layout / Store Types ---
 
-export type WidgetId = "summary" | "allocation" | "news";
+export type WidgetId = "summary" | "allocation" | "news" | "holdings";
 
 export interface WidgetLayout {
   i: WidgetId;
@@ -89,12 +89,16 @@ export interface WidgetLayout {
   minH?: number;
 }
 
+export type Breakpoint = "lg" | "md" | "sm";
+
+export type ResponsiveLayouts = Record<Breakpoint, WidgetLayout[]>;
+
 export interface DashboardState {
   selectedPortfolioId: number;
-  layouts: WidgetLayout[];
+  layouts: ResponsiveLayouts;
   tornOutWidgets: WidgetId[];
   setSelectedPortfolioId: (id: number) => void;
-  setLayouts: (layouts: WidgetLayout[]) => void;
+  setLayouts: (breakpoint: Breakpoint, layouts: WidgetLayout[]) => void;
   tearOut: (widgetId: WidgetId) => void;
   tearIn: (widgetId: WidgetId) => void;
 }
