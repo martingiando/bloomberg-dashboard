@@ -1,4 +1,4 @@
-# TheFlock
+# TheFlock Challenge
 
 A Bloomberg-inspired financial dashboard built with React, TypeScript, and Vite. Features real-time portfolio monitoring, drag-and-drop widgets, tear-out multi-window support, and a professional dark/light theme.
 
